@@ -1,0 +1,17 @@
+# Fragmento para configuration.yaml de Home Assistant:
+# el panel entra a HA sin pedir usuario y contraseña (también tras un reinicio).
+#
+# - 192.168.1.50/32 → la IP del panel. Reserva esa IP en el DHCP del router para que no cambie.
+# - ID_DE_USUARIO → el ID del usuario (no administrador) que usará el panel:
+#   Ajustes → Personas → pestaña Usuarios → abre el usuario → "ID". Sin este ID, HA arranca en modo seguro.
+# - trusted_networks va PRIMERO para que sea el método por defecto en el panel.
+# - Reinicia Home Assistant por completo (no basta con recargar YAML).
+homeassistant:
+  auth_providers:
+    - type: trusted_networks
+      trusted_networks:
+        - 192.168.1.50/32
+      trusted_users:
+        192.168.1.50: ID_DE_USUARIO
+      allow_bypass_login: true
+    - type: homeassistant

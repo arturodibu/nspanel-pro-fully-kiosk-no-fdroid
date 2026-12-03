@@ -1,0 +1,8 @@
+# Nunca subir: APKs, capturas, copias de configuración, tokens ni contraseñas
+*.apk
+*.png
+*.xml
+*token*
+*password*.txt
+*.log
+.env

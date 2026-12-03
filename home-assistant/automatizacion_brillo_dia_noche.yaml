@@ -1,0 +1,41 @@
+# Automatización de Home Assistant: brillo del NSPanel Pro y despertar por movimiento según día/noche.
+# Pégala en Ajustes → Automatizaciones → Crear → (⋮) Editar en YAML.
+#
+# Antes de guardar:
+#  1. number.TU_PANEL_screen_brightness → la entidad "Brillo de pantalla" que crea la integración
+#     Fully Kiosk Browser. Va de 0 a 255: 50 % = 128, 10 % = 26.
+#  2. ID_DISPOSITIVO_FULLY → en el editor visual, en la acción "Fully Kiosk Browser: Set
+#     configuration", elige tu panel como dispositivo (HA rellena el device_id solo).
+#
+# De día: brillo 50 % y la pantalla se enciende con el sensor de proximidad o con un toque.
+# De noche: brillo 10 % y solo se enciende con un toque.
+# Al guardarla se ejecuta al momento (disparador automation_reloaded) y aplica lo que corresponda.
+alias: NSPanel - brillo día/noche
+description: De día brillo 50 % y despertar por movimiento; de noche brillo 10 % y solo por toque.
+mode: single
+triggers:
+  - trigger: sun
+    event: sunrise
+  - trigger: sun
+    event: sunset
+  - trigger: homeassistant
+    event: start
+  - trigger: event
+    event_type: automation_reloaded
+actions:
+  - variables:
+      es_de_dia: "{{ is_state('sun.sun', 'above_horizon') }}"
+  # continue_on_error: si una acción falla, la otra se ejecuta igual
+  - action: number.set_value
+    continue_on_error: true
+    target:
+      entity_id: number.TU_PANEL_screen_brightness
+    data:
+      value: "{{ 128 if es_de_dia else 26 }}"
+  - action: fully_kiosk.set_config
+    continue_on_error: true
+    target:
+      device_id: ID_DISPOSITIVO_FULLY
+    data:
+      key: motionDetectionProximity
+      value: "{{ 'true' if es_de_dia else 'false' }}"
